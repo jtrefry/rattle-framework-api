@@ -20,7 +20,7 @@ jobs:
           if git grep -nIiE 'copyright.*james [t]refry'; then exit 1; fi
 
       - name: Check that the pinned libraries fit together
-        uses: jtrefry/rattle-framework/.github/actions/pins@295af04d1500ba4bba3a16e4051ab2480696a82b
+        uses: jtrefry/rattle-framework/.github/actions/pins@6abcb45cec0ce00c3cde805b44c1ed9312b967dd
 
       - name: Check out Rattle
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -31,54 +31,54 @@ jobs:
 
       # Libraries are pinned to commits on their main branches. Move them all
       # together with ../rattle-framework/scripts/pins.py update.
-      - name: Check out rattle-base
+      - name: Check out rattle-framework-base
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-base
+          repository: jtrefry/rattle-framework-base
           ref: 84a1e1347095d6d0e53de8f77291ebbcbdc37283
-          path: rattle-base
+          path: rattle-framework-base
 
-      - name: Check out rattle-http
+      - name: Check out rattle-framework-http
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-http
+          repository: jtrefry/rattle-framework-http
           ref: 7f84868ea0ba8f0999164906b4f81ff74d8e80a7
-          path: rattle-http
+          path: rattle-framework-http
 
-      - name: Check out rattle-json
+      - name: Check out rattle-framework-json
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-json
+          repository: jtrefry/rattle-framework-json
           ref: 341c3969211cd83d4351b62b4eda62f4863cc83c
-          path: rattle-json
+          path: rattle-framework-json
 
-      - name: Check out rattle-axum
+      - name: Check out rattle-framework-axum
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-axum
+          repository: jtrefry/rattle-framework-axum
           ref: f3e22d39037e2f2292a0917e6e3f82dba1f9301b
-          path: rattle-axum
+          path: rattle-framework-axum
 
-      - name: Check out rattle-crypto
+      - name: Check out rattle-framework-crypto
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-crypto
+          repository: jtrefry/rattle-framework-crypto
           ref: 8e8a3a9028dc949b0dbf3e640219c2bf258b57a8
-          path: rattle-crypto
+          path: rattle-framework-crypto
 
-      - name: Check out rattle-store
+      - name: Check out rattle-framework-store
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-store
+          repository: jtrefry/rattle-framework-store
           ref: a931b854878a6fbc72d440ace0ff93ed6aef3acb
-          path: rattle-store
+          path: rattle-framework-store
 
-      - name: Check out rattle-store-files
+      - name: Check out rattle-framework-store-files
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          repository: jtrefry/rattle-store-files
+          repository: jtrefry/rattle-framework-store-files
           ref: 43f14fe61e0326dbb2aa0037244914131ba50580
-          path: rattle-store-files
+          path: rattle-framework-store-files
 
       - name: Install Bazelisk
         env:
@@ -97,7 +97,7 @@ jobs:
         run: |
           mkdir -p rattle-src/rattle/build
           curl -fsSL -o rattle-src/rattle/build/rattle \
-            https://github.com/jtrefry/rattle-tiny-api/releases/download/rattle-3237c14/rattle
+            https://github.com/jtrefry/rattle-framework-api/releases/download/rattle-3237c14/rattle
           echo "${COMPILER_SHA256}  rattle-src/rattle/build/rattle" | sha256sum -c
           chmod +x rattle-src/rattle/build/rattle
 
@@ -105,31 +105,31 @@ jobs:
         run: |
           mkdir -p "$HOME/layout"
           mv rattle-src "$HOME/layout/rattle"
-          mv rattle-base "$HOME/layout/rattle-base"
-          mv rattle-http "$HOME/layout/rattle-http"
-          mv rattle-json "$HOME/layout/rattle-json"
-          mv rattle-axum "$HOME/layout/rattle-axum"
-          mv rattle-crypto "$HOME/layout/rattle-crypto"
-          mv rattle-store "$HOME/layout/rattle-store"
-          mv rattle-store-files "$HOME/layout/rattle-store-files"
+          mv rattle-framework-base "$HOME/layout/rattle-framework-base"
+          mv rattle-framework-http "$HOME/layout/rattle-framework-http"
+          mv rattle-framework-json "$HOME/layout/rattle-framework-json"
+          mv rattle-framework-axum "$HOME/layout/rattle-framework-axum"
+          mv rattle-framework-crypto "$HOME/layout/rattle-framework-crypto"
+          mv rattle-framework-store "$HOME/layout/rattle-framework-store"
+          mv rattle-framework-store-files "$HOME/layout/rattle-framework-store-files"
           # The app checkout is the workspace. Point MODULE paths at the layout.
           python3 - <<'PY'
           from pathlib import Path
           p = Path("MODULE.bazel")
           text = p.read_text()
           text = text.replace("../rattle/rattle", str(Path.home() / "layout/rattle/rattle"))
-          text = text.replace("../rattle-base", str(Path.home() / "layout/rattle-base"))
-          text = text.replace("../rattle-http", str(Path.home() / "layout/rattle-http"))
-          text = text.replace("../rattle-json", str(Path.home() / "layout/rattle-json"))
-          text = text.replace("../rattle-axum", str(Path.home() / "layout/rattle-axum"))
-          text = text.replace("../rattle-crypto", str(Path.home() / "layout/rattle-crypto"))
-          # This moves ../rattle-store-files too.
-          text = text.replace("../rattle-store", str(Path.home() / "layout/rattle-store"))
+          text = text.replace("../rattle-framework-base", str(Path.home() / "layout/rattle-framework-base"))
+          text = text.replace("../rattle-framework-http", str(Path.home() / "layout/rattle-framework-http"))
+          text = text.replace("../rattle-framework-json", str(Path.home() / "layout/rattle-framework-json"))
+          text = text.replace("../rattle-framework-axum", str(Path.home() / "layout/rattle-framework-axum"))
+          text = text.replace("../rattle-framework-crypto", str(Path.home() / "layout/rattle-framework-crypto"))
+          # This moves ../rattle-framework-store-files too.
+          text = text.replace("../rattle-framework-store", str(Path.home() / "layout/rattle-framework-store"))
           p.write_text(text)
           PY
 
       - name: Test
-        run: bazel test //:tiny_api_test //:notes --test_output=errors
+        run: bazel test //:api_test //:notes --test_output=errors
 
       - name: Check the README's program
         run: scripts/check_readme.py

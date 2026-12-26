@@ -8,7 +8,7 @@
 - Follow Axum names where the two do the same thing: handlers, extractors, `State`. Routes are one `routes!` table.
 - The library is proved never to panic. Do not add `proved = False` outside tests, or a trait object, which cannot carry the promise.
 - Keep libraries minimal. Leave names and layout ready to grow toward the matching Axum crates.
-- Put reusable parts in `rattle-http` and `rattle-axum`, and what only some APIs need in a library of its own. Only `examples/notes` may use `rattle-store`.
+- Put reusable parts in `rattle-framework-http` and `rattle-framework-axum`, and what only some APIs need in a library of its own. Only `examples/notes` may use `rattle-framework-store`.
 - Use the Rust dialect and Bazel. Start each file with `SPDX-License-Identifier: MIT`. Put no copyright notice of our own on anything, and keep every notice of an outside project.
 - Return `Result` from parse, IO, and handlers. Map errors to HTTP responses.
 - Bound header and body reads. Share state through `State`. Listen on `BIND_ADDRESS`, default `127.0.0.1`, and `PORT`, default `8080`.

@@ -52,7 +52,7 @@ impl<A: Api> HasKeys for A {
 /// are public. `GET /openapi.json` returns the documentation, which is made
 /// from the comments and types of your routes, and it needs a key. To make the
 /// documentation public, add this route:
-/// `GET "/docs.json" public => tiny_api::document::<App>`.
+/// `GET "/docs.json" public => api::document::<App>`.
 ///
 /// Checks of your own go before the routes: `routes! { App, [limit] { ... } }`.
 ///

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-//! Rattle Tiny API: a small framework for HTTP APIs in Rattle.
+//! Rattle API: a small framework for HTTP APIs in Rattle.
 //!
 //! An API says what it is called and where its settings are, lists its
 //! handlers in [`routes!`], and calls [`run`]:
@@ -37,7 +37,7 @@
 //! from the environment, health and readiness, an OpenAPI document made from
 //! the handlers' types, JSON errors, size limits and timeouts, request IDs and
 //! logs, and a clean stop on `SIGINT` and `SIGTERM`. Records are in
-//! `rattle-store`, for the APIs that keep some.
+//! `rattle-framework-store`, for the APIs that keep some.
 //!
 //! The whole library is proved not to panic.
 

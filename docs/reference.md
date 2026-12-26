@@ -29,7 +29,7 @@ Start each handler with `ApiKey(me): ApiKey`. `me` is the name that belongs to t
 
 A request without a valid key gets `401`. The answer is the same for routes that do not exist, so a stranger cannot find out which routes you have.
 
-If you have a website on [rattle-web](https://github.com/jtrefry/rattle-web) with a few routes for other programs, you can use `ApiKey` there too. Implement `HasKeys` on the site's state.
+If you have a website on [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web) with a few routes for other programs, you can use `ApiKey` there too. Implement `HasKeys` on the site's state.
 
 ## Routes
 
@@ -43,11 +43,11 @@ The framework adds three routes:
 | `/ready` | Whether the API can work, from your `ready` function | No |
 | `/openapi.json` | The documentation, as OpenAPI 3.1 | Yes |
 
-To make the documentation public, add this route: `GET "/docs.json" public => tiny_api::document::<App>`.
+To make the documentation public, add this route: `GET "/docs.json" public => api::document::<App>`.
 
-To run a check before every request, put it in a list in front of the routes: `routes! { App, [limit] { ... } }`. [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) has such a check.
+To run a check before every request, put it in a list in front of the routes: `routes! { App, [limit] { ... } }`. [rattle-framework-rate-limit](https://github.com/jtrefry/rattle-framework-rate-limit) has such a check.
 
-The arguments and return values of handlers are described in [rattle-axum](https://github.com/jtrefry/rattle-axum#what-is-included). It also has `Remote`, for calling another JSON API.
+The arguments and return values of handlers are described in [rattle-framework-axum](https://github.com/jtrefry/rattle-framework-axum#what-is-included). It also has `Remote`, for calling another JSON API.
 
 ## Settings
 
@@ -71,9 +71,9 @@ For your own settings, use `setting(name, default)`.
 
 ## Save data
 
-The framework does not store data itself, so that an API without data stays small. Add [rattle-store](https://github.com/jtrefry/rattle-store), and either [rattle-store-files](https://github.com/jtrefry/rattle-store-files) or [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres). The example in `examples/notes` keeps its notes in files.
+The framework does not store data itself, so that an API without data stays small. Add [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store), and either [rattle-framework-store-files](https://github.com/jtrefry/rattle-framework-store-files) or [rattle-framework-store-postgres](https://github.com/jtrefry/rattle-framework-store-postgres). The example in `examples/notes` keeps its notes in files.
 
-To accept files, add [rattle-upload](https://github.com/jtrefry/rattle-upload). A route that uses it is listed in the documentation with a `multipart/form-data` body.
+To accept files, add [rattle-framework-upload](https://github.com/jtrefry/rattle-framework-upload). A route that uses it is listed in the documentation with a `multipart/form-data` body.
 
 ## Test your API
 
@@ -99,8 +99,8 @@ docker build --platform linux/amd64 --build-arg BINARY=my_api -t my-api .
 
 ## Work on the framework
 
-Run the tests with `bazel test //:tiny_api_test //:notes`. GitHub Actions runs the same command for every pull request.
+Run the tests with `bazel test //:api_test //:notes`. GitHub Actions runs the same command for every pull request.
 
-CI uses a prebuilt compiler from the [`rattle-3237c14`](https://github.com/jtrefry/rattle-tiny-api/releases/tag/rattle-3237c14) release and checks its SHA-256 before using it. It uses one fixed commit of each library. To move them all to the newest versions, run `../rattle-framework/scripts/pins.py update .`.
+CI uses a prebuilt compiler from the [`rattle-3237c14`](https://github.com/jtrefry/rattle-framework-api/releases/tag/rattle-3237c14) release and checks its SHA-256 before using it. It uses one fixed commit of each library. To move them all to the newest versions, run `../rattle-framework/scripts/pins.py update .`.
 
 Rattle does not have a package registry yet. A library is published as a git tag, such as `v0.1.0`.
