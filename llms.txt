@@ -4,9 +4,20 @@
 
 Use Rattle Tiny API for JSON APIs. For pages, sign-in, and browser apps, use Rattle Web: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
 
+## Start an app
+
+On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+
+```
+git clone https://github.com/jtrefry/rattle-framework
+python3 rattle-framework/scripts/app.py new my-api --api
+```
+
+Then read `my-api/AGENTS.md`. Add a library with `python3 libs/rattle-framework/scripts/app.py add NAME` in the app's folder, never by hand.
+
 ## Rules
 
-- Start the root file with `#![dialect(Rust)]` and `#![never_panics]`, and copy `proofs/Lib.antt` into the app's `proofs` folder. Never remove `#![never_panics]` or add `proved = False` to get past an error.
+- Start the root file with `#![dialect(Rust)]` and `#![never_panics]`, as the script does. Never remove `#![never_panics]` or add `proved = False` to get past an error.
 - "`f` has goals that its tactic doesn't prove" means that `f` could panic at the line named. Use `get(i)` for `items[i]`, `saturating_add` or `checked_sub` for `+` and `-`, `checked_div` for `/`, and `?`, `unwrap_or`, or `let else` for `unwrap`.
 - Use `axum::Mutex`, `axum::Watched`, `axum::spawn`, `axum::print`, `axum::log`, `axum::Moment`, `axum::unix_time`, `axum::pause`, `axum::Dict`, `axum::argument`, and `axum::random_bytes` in place of the standard ones, which may panic.
 - "doesn't implement `StartsWithCaller`" means that a route is not `public` and its handler's first argument does not sign the caller in.
@@ -29,7 +40,7 @@ Use Rattle Tiny API for JSON APIs. For pages, sign-in, and browser apps, use Rat
 
 ## Examples
 
-- [notes](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/examples/notes/main.rt): a whole API. Start from this one.
+- [notes](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/examples/notes/main.rt): a whole API with records
 
 ## Optional
 

@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#a-whole-api">See a whole API</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a> · <a href="#try-it">Try it</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a>
+  <a href="#a-whole-api">See a whole API</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a> · <a href="#start-an-app">Start an app</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a>
 </p>
 
 ---
@@ -161,9 +161,21 @@ It is small enough for an agent to hold in its head: a table of routes, plain fu
 
 **[Play it now](https://rattletrail.com)**, free in your browser. [Rattle Trail](https://github.com/jtrefry/rattle-trail), a multiplayer 3D game, is the showcase for this framework. It keeps its accounts, passkeys, scores, and collectible snakes in an API built on this framework. That API has 20 routes of its own in a 1 MB program, and is proved never to panic from `main` down.
 
-## Try it
+## Start an app
 
-Rattle builds on x86-64 Linux. You need `git`, `curl`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`. The compiler and the libraries sit side by side in one folder:
+On x86-64 Linux, with `git`, `python3`, and [Bazelisk](https://github.com/bazelbuild/bazelisk) installed as `bazel`:
+
+```sh
+git clone https://github.com/jtrefry/rattle-framework
+python3 rattle-framework/scripts/app.py new my-api --api
+cd my-api && bazel test //...
+```
+
+That is a small API that works, with its tests and CI. [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md) says how to add records, jobs and the rest.
+
+## Run the program above
+
+The compiler and the libraries sit side by side in one folder:
 
 ```sh
 mkdir rattle-dev && cd rattle-dev
@@ -178,7 +190,7 @@ echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  rattle/r
 chmod +x rattle/rattle/build/rattle
 ```
 
-Then run the program above:
+Then:
 
 ```sh
 cd rattle-tiny-api && bazel build //:notes
@@ -198,18 +210,17 @@ curl localhost:8080/notes/1  # refused: no key
 
 The first build also checks the proofs of the standard library and every library here, which takes 10 minutes or more. Later builds reuse them.
 
-To start your own, copy `examples/notes`, `proofs/Lib.antt`, and the `notes` rule in `BUILD.bazel`.
-
 ## Give it to your AI
 
-Paste this into Claude Code, Cursor, or any coding agent, on a machine set up as above:
+Paste this into Claude Code, Cursor, or any coding agent, on x86-64 Linux with `git`, `python3` and `bazel`:
 
 ```text
-Build me an API for [your idea] with Rattle Tiny API, in a new folder beside
-rattle-tiny-api. First read ../rattle-tiny-api/llms.txt, and start from
-../rattle-tiny-api/examples/notes. Keep #![never_panics] at the top. When the
-build refuses something, fix the code, and never remove the check. List any
-route you mark `public`, and why. Test it with curl.
+Build me an API for [your idea] with Rattle Tiny API, on this x86-64 Linux
+machine. First read
+https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt and
+start the app with the script named there. Keep #![never_panics] at the top.
+When the build refuses something, fix the code, and never remove the check.
+List any route you mark `public`, and why. Test it with curl.
 ```
 
 ## How it fits together
