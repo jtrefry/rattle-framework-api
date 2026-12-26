@@ -47,10 +47,11 @@ impl<A: Api> HasKeys for A {
 /// } }
 /// ```
 ///
-/// Three routes come with it. `GET /health` says that the process answers, and
-/// `GET /ready` that [`Api::ready`] does too. Both are public. With a key,
-/// `GET /openapi.json` describes every route from its comment and its
-/// handler's types. To show that to everybody, add a route of your own:
+/// It adds three routes. `GET /health` says whether the server is running.
+/// `GET /ready` says whether the API can work, by calling [`Api::ready`]. Both
+/// are public. `GET /openapi.json` returns the documentation, which is made
+/// from the comments and types of your routes, and it needs a key. To make the
+/// documentation public, add this route:
 /// `GET "/docs.json" public => tiny_api::document::<App>`.
 ///
 /// Checks of your own go before the routes: `routes! { App, [limit] { ... } }`.
@@ -74,10 +75,11 @@ macro_rules! routes {
     };
 }
 
-/// What runs before every call, for [`routes!`](crate::routes). Without a good
-/// key, a path that is not there answers `401` like one that is, so a stranger
-/// cannot find out which there are. A change that a page on another site sends
-/// is refused, for the routes whose caller signs in with a cookie.
+/// Runs before every request, for [`routes!`](crate::routes). If the caller has
+/// no valid key, paths that do not exist answer `401`, the same as paths that
+/// do, so that a stranger cannot find out which routes exist. It also refuses
+/// requests from other websites that try to change something. This protects
+/// routes whose callers sign in with a cookie.
 pub fn guard<A: Api>(app: &A, call: &mut Call) -> Option<Response> {
     call.always("X-Content-Type-Options", "nosniff");
     call.always("Cache-Control", "no-store");
@@ -100,12 +102,12 @@ pub fn ready<A: Api>(State(app): State<A>) -> Result<&'static str, HttpError> {
     })
 }
 
-/// The OpenAPI document of `A`, for a public route of your own.
+/// The OpenAPI document of `A`. Use this to make the documentation public.
 pub fn document<A: Api + Service>() -> Json<Value> {
     Json(openapi(&axum::api::<A>(), A::TITLE, A::VERSION))
 }
 
-/// `GET /openapi.json`, for whoever has a key.
+/// `GET /openapi.json`, which needs a key.
 pub fn own_document<A: Api + Service>(_: ApiKey) -> Json<Value> {
     document::<A>()
 }

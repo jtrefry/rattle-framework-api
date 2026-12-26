@@ -18,9 +18,9 @@ use crate::keys::Keys;
 /// It cannot be printed, so that no log ever shows who has a key.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Config {
-    /// `BIND_ADDRESS`. This machine only, unless it is set: the server speaks
-    /// plain HTTP, so `0.0.0.0` is for a host with something in front of it
-    /// that speaks HTTPS.
+    /// `BIND_ADDRESS`. By default, only programs on the same machine can
+    /// connect. The server does not encrypt anything, so use `0.0.0.0` only
+    /// behind a proxy that provides HTTPS.
     pub bind_address: IpAddr,
     /// `PORT`, or 8080.
     pub port: u16,
