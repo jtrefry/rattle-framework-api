@@ -72,7 +72,14 @@ impl Config {
         Config::read(|name| setting(name, ""))
     }
 
-    fn read<F: Fn(&str) -> String>(get: F) -> io::Result<Config> {
+    /// The settings that `get` gives for each name, and the usual value for
+    /// one that is empty. For a test, or for an app that changes a setting
+    /// before it is used:
+    ///
+    /// ```rust
+    /// Config::read(|name| if name == "PORT" { "9000".to_string() } else { setting(name, "") })
+    /// ```
+    pub fn read<F: Fn(&str) -> String>(get: F) -> io::Result<Config> {
         let usual = Config::new();
         Ok(Config {
             bind_address: parsed("BIND_ADDRESS", &get("BIND_ADDRESS"), usual.bind_address)?,
