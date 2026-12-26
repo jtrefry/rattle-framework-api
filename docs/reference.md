@@ -73,6 +73,8 @@ For your own settings, use `setting(name, default)`.
 
 The framework does not store data itself, so that an API without data stays small. Add [rattle-store](https://github.com/jtrefry/rattle-store), and either [rattle-store-files](https://github.com/jtrefry/rattle-store-files) or [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres). The example in `examples/notes` keeps its notes in files.
 
+To accept files, add [rattle-upload](https://github.com/jtrefry/rattle-upload). A route that uses it is listed in the documentation with a `multipart/form-data` body.
+
 ## Test your API
 
 You can test without a network and without a database:
