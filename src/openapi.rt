@@ -83,6 +83,9 @@ fn describe(operation: &Operation) -> Value {
     }
     let body = match &operation.body {
         Some(body) => Some(content(JSON, body.clone())),
+        // The handler decides which parts it wants while it reads them, so
+        // there is no list of them here.
+        None if operation.files => Some(content("multipart/form-data", object(vec![("type", text("object"))]))),
         None if operation.form.is_empty() => None,
         None => Some(content("application/x-www-form-urlencoded", form(&operation.form))),
     };
