@@ -1,60 +1,104 @@
 # Reference
 
-## What the framework provides
+Everything in the framework, and how to configure it. If you are new here, start with the [README](../README.md).
 
-- `Config::from_env`, which reads the settings below. One that cannot be used stops the start. `setting(name, other)` reads one of your own
-- `Api`, which your state implements: its name, its version, its `config`, and `ready`, which says whether it can work
-- `ApiKey(name)`, the first argument of a handler: who holds the key that the request came with. The name has only letters, digits, `-` and `_`, so it is safe as a folder of records. Without a good key the answer is `401`
-- `Keys::parse("ana:KEY,ben:KEY")`, the same keys in a test
-- `run`, which listens on `BIND_ADDRESS` and `PORT`, serves until `SIGINT` or `SIGTERM`, then lets open requests finish
-- `routes!`, where a handler starts with its caller unless its route says `public`, with `/health`, `/ready`, and `/openapi.json` built in. The last is an OpenAPI 3.1 document made from the handlers' types, and needs a key. To show it to everybody, add `GET "/docs.json" public => tiny_api::document::<App>`
-- Checks of your own before every call: `routes! { App, [limit] { ... } }`, such as the one in `rattle-rate-limit`
-- A stranger gets `401` for every path that is not public, whether there is such a route or not
-- `HasKeys`, for a site on `rattle-web` that has a few routes for programs: implement it on the site's state, and start those handlers with `ApiKey`
-- `axum::HttpError` for `{"error":"..."}` answers, such as `HttpError::not_found("no such note")`
-- `axum::Remote`, a typed client for another JSON API
-- `axum::call(&app, &request)`, which answers a request in a test, with no network
-- Request IDs on `x-request-id`, a request log on stderr, Bearer keys, size limits, a whole-request deadline, a connection cap, and HEAD on GET routes, all from `rattle-axum`
+- [Describe your API](#describe-your-api)
+- [Know who is calling](#know-who-is-calling)
+- [Routes](#routes)
+- [Settings](#settings)
+- [Save data](#save-data)
+- [Test your API](#test-your-api)
+- [Cloud Run](#cloud-run)
+- [Work on the framework](#work-on-the-framework)
+
+## Describe your API
+
+Your app's state is a struct that implements the trait `Api`:
+
+| Part of `Api` | What it is for |
+|---|---|
+| `TITLE`, `VERSION` | The name and version in the documentation |
+| `config` | The settings, from `Config::from_env()` |
+| `ready` | Whether the API can work right now. If it stores data, check the store here. `/ready` returns the answer |
+
+`run(app)` starts the server. When it receives `SIGINT` or `SIGTERM`, it stops accepting requests and finishes the ones that are running.
+
+## Know who is calling
+
+Start each handler with `ApiKey(me): ApiKey`. `me` is the name that belongs to the caller's key. It contains only letters, digits, `-` and `_`, so you can use it as the name of a folder in your store.
+
+A request without a valid key gets `401`. The answer is the same for routes that do not exist, so a stranger cannot find out which routes you have.
+
+If you have a website on [rattle-web](https://github.com/jtrefry/rattle-web) with a few routes for other programs, you can use `ApiKey` there too. Implement `HasKeys` on the site's state.
+
+## Routes
+
+`routes!` lists your routes. The comment above each route becomes its documentation. A route marked `public` works without a key.
+
+The framework adds three routes:
+
+| Route | What it returns | Needs a key |
+|---|---|---|
+| `/health` | Whether the server is running | No |
+| `/ready` | Whether the API can work, from your `ready` function | No |
+| `/openapi.json` | The documentation, as OpenAPI 3.1 | Yes |
+
+To make the documentation public, add this route: `GET "/docs.json" public => tiny_api::document::<App>`.
+
+To run a check before every request, put it in a list in front of the routes: `routes! { App, [limit] { ... } }`. [rattle-rate-limit](https://github.com/jtrefry/rattle-rate-limit) has such a check.
+
+The arguments and return values of handlers are described in [rattle-axum](https://github.com/jtrefry/rattle-axum#what-is-included). It also has `Remote`, for calling another JSON API.
 
 ## Settings
 
-They come from the environment:
+The settings are environment variables. If one has a value that cannot be used, the server does not start and tells you why.
 
-- `BIND_ADDRESS`, default `127.0.0.1`, so only this machine can connect. The server speaks plain HTTP. Set `0.0.0.0` only where something in front of it terminates HTTPS and a firewall or private network blocks direct access
-- `PORT`, default `8080`
-- `MAX_HEADER_BYTES`, default `8192`
-- `MAX_BODY_BYTES`, default `1048576`
-- `REQUEST_TIMEOUT_MS`, default `30000`. Deadline for reading one request, and the idle wait between keep-alive requests
-- `MAX_CONNECTIONS`, default `256`. Extra connections get `503`
-- `API_KEYS`, as `NAME:KEY,NAME:KEY`. A key has at least 16 characters: make one with `openssl rand -hex 32`. Empty means that only public routes answer. To change a key, add the new one under the same name, and remove the old one when nobody uses it
+| Variable | Default | What it does |
+|---|---|---|
+| `API_KEYS` | None | The names and keys of your callers, as `NAME:KEY,NAME:KEY`. Without it, only public routes work |
+| `BIND_ADDRESS` | `127.0.0.1` | Which network address to listen on. The default accepts connections only from the same machine |
+| `PORT` | `8080` | The port |
+| `MAX_HEADER_BYTES` | `8192` | The largest size of a request's headers |
+| `MAX_BODY_BYTES` | `1048576` | The largest size of a request's body |
+| `REQUEST_TIMEOUT_MS` | `30000` | How long a caller may take to send a request, and how long an unused connection stays open |
+| `MAX_CONNECTIONS` | `256` | How many connections can be open at once. Others get `503` |
 
-## Records
+**Keys** need at least 16 characters. Create one with `openssl rand -hex 32`. To replace a key without an interruption, add the new key under the same name, switch your callers to it, and then remove the old one.
 
-The framework has no store of its own, so an API without records does not carry one. Add [rattle-store](https://github.com/jtrefry/rattle-store), and with it [rattle-store-files](https://github.com/jtrefry/rattle-store-files) or [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres). `examples/notes` shows how, with files in `DATA_DIR`. In a test, use `Store::memory()`.
+**Be careful with `BIND_ADDRESS=0.0.0.0`,** which accepts connections from other machines. The server does not encrypt anything, so use this only behind a proxy that provides HTTPS, with a firewall or private network that blocks direct access.
 
-## Test
+For your own settings, use `setting(name, default)`.
 
-```
-bazel test //:tiny_api_test //:notes
-```
+## Save data
+
+The framework does not store data itself, so that an API without data stays small. Add [rattle-store](https://github.com/jtrefry/rattle-store), and either [rattle-store-files](https://github.com/jtrefry/rattle-store-files) or [rattle-store-postgres](https://github.com/jtrefry/rattle-store-postgres). The example in `examples/notes` keeps its notes in files.
+
+## Test your API
+
+You can test without a network and without a database:
+
+- `axum::call(&app, &request)` runs a request and returns the response.
+- `Keys::parse("ana:0123456789abcdef")` creates keys for a test.
+- `Store::memory()` creates a store in memory.
 
 ## Cloud Run
 
-Build the API's x86-64 Linux binary, copy it next to this repo's `Dockerfile`, and build the image:
+Build your API on x86-64 Linux, copy the program next to this repo's `Dockerfile`, and build the image:
 
 ```
 cp bazel-bin/my_api my_api
 docker build --platform linux/amd64 --build-arg BINARY=my_api -t my-api .
 ```
 
-The image runs as an unprivileged user. Cloud Run terminates HTTPS and forwards HTTP to the container. The image sets `BIND_ADDRESS=0.0.0.0`, which Cloud Run needs. A Cloud Run image of your own must set it too. A container's disk does not last, so keep records that matter in PostgreSQL.
+- Cloud Run provides HTTPS and passes the requests to your API.
+- The image sets `BIND_ADDRESS=0.0.0.0`, because Cloud Run needs it. If you write your own `Dockerfile`, set it there too.
+- The program does not run as an administrator.
+- Files in the container are lost when it restarts. Keep your data in PostgreSQL.
 
-## CI
+## Work on the framework
 
-GitHub Actions runs `bazel test //:tiny_api_test //:notes` on `ubuntu-24.04`, with a read-only token.
+Run the tests with `bazel test //:tiny_api_test //:notes`. GitHub Actions runs the same command for every pull request.
 
-The job checks out Rattle at commit `3237c1496bb7566637d2bacf51c67d8c984d4e56`, installs the prebuilt compiler from the [`rattle-3237c14`](https://github.com/jtrefry/rattle-tiny-api/releases/tag/rattle-3237c14) release, and checks SHA-256 `f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0`. Sibling library clones come from GitHub, each pinned to a commit on its `main` branch. `scripts/pins.py update` moves every pin to its library's current `main`, and `scripts/pins.py check` says in seconds whether the pinned commits fit together. CI runs the check before it builds. If a hosted runner runs out of memory or disk, move the job to a self-hosted runner on the build VM.
+CI uses a prebuilt compiler from the [`rattle-3237c14`](https://github.com/jtrefry/rattle-tiny-api/releases/tag/rattle-3237c14) release and checks its SHA-256 before using it. It uses one fixed commit of each library. To move them all to the newest versions, run `../rattle-framework/scripts/pins.py update .`.
 
-## Publishing
-
-Rattle has no official crate registry. Publish a library by tagging a GitHub release, such as `v0.1.0`. Consumers depend on that git revision with Bazel. Local builds use sibling clones.
+Rattle does not have a package registry yet. A library is published as a git tag, such as `v0.1.0`.

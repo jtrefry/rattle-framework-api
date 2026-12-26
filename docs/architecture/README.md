@@ -1,12 +1,8 @@
 # Architecture
 
-Rattle Tiny API is a generic framework for HTTP APIs, built as a Bazel library. It holds no app or sample routes. Each API lives in its own repo and depends on it. Cloud Run terminates HTTPS.
+## The design
 
-This folder records the system layout, the library split, and the coding patterns. Handlers, extractors, and `State` follow Axum. Routes are one table that the compiler checks.
-
-Diagrams use Mermaid. Leave the theme unset. Use `fill:none`, stroke only, and no label `color`. That keeps the lines readable in light and dark themes.
-
-## System
+An app built with Rattle Tiny API is one program. It contains the server, the framework, and your own code. The framework is a library, so your API lives in its own repo and depends on this one.
 
 ```mermaid
 flowchart TB
@@ -19,13 +15,13 @@ flowchart TB
     class client,cloudRun,app,records box
 ```
 
-Where the records are is the API's choice, in a library of its own. An API without records has none of them.
+## Why it is built this way
 
-## Libraries
+- **One program is easy to run.** You copy one file to a server, or put it in a container.
+- **HTTPS is left to a proxy,** such as Cloud Run or Caddy, because Rattle does not support TLS yet.
+- **The framework does not store data.** Your API chooses a library for that, or none. This keeps an API without data small.
 
-The framework is built on small libraries, each in a repository of its own. [The map](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md) shows all of them and how they fit together.
-
-## Request path
+## How a request travels through the code
 
 ```mermaid
 flowchart TB
@@ -40,9 +36,14 @@ flowchart TB
     class client,cloudRun,serve,routes,handler,response box
 ```
 
-`serve` accepts connections. `rattle-http` parses the request. `rattle-axum` finds the route. The handler's first argument, `ApiKey`, checks the key. The handler returns a response. `rattle-http` writes it.
+1. `serve`, in `rattle-axum`, accepts the connection. `rattle-http` reads the request and checks its size and timing.
+2. The table of routes finds the function that handles the request.
+3. The function's first argument, `ApiKey`, checks the caller's key. The other arguments read the path, the query and the body.
+4. Your function runs and returns a value, which is sent back as the response.
 
-## Records and other APIs
+If any step fails, the caller gets an error and the later steps do not run.
+
+## Data and other APIs
 
 ```mermaid
 flowchart TB
@@ -62,39 +63,15 @@ flowchart TB
     class handler,store,files,postgres,memory,remote,other box
 ```
 
-`Store` is in [rattle-store](https://github.com/jtrefry/rattle-store), and each place to keep records is a library of its own. The API picks one when it is built. `Remote`, in `rattle-axum`, is the typed client for another JSON API.
+Your handlers save data through `rattle-store`. Where the data is kept is your choice when you build the app: in files or in PostgreSQL. Tests use a store in memory. `Remote`, in `rattle-axum`, calls other JSON APIs.
 
 ## Tests
 
-```mermaid
-flowchart TB
-    unit[Unit tests]
-    integration[Integration tests]
-    unit --> integration
-    classDef box fill:none,stroke:#64748b,stroke-width:1.5px
-    class unit,integration box
-```
+There are two kinds. Unit tests check functions such as parsing and routing without a network. Integration tests start a real server on a free port and check its responses.
 
-Unit tests cover parse, routing, and handlers. Integration tests start a server on a free port and check responses.
+## More
 
-## Local clones
+- [How the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md)
+- [Coding patterns](patterns.md)
 
-Local Bazel builds use sibling clones under one parent folder:
-
-```
-rattle/rattle
-rattle-tiny-api
-rattle-http
-rattle-axum
-rattle-json
-rattle-crypto
-rattle-base
-```
-
-`MODULE.bazel` uses `local_path_override` for the compiler and for each sibling library.
-
-## Publishing
-
-Rattle has no official crate registry. Publish a library by tagging a GitHub release, such as `v0.1.0`. Consumers depend on that git revision with Bazel. Local development keeps using sibling paths.
-
-See [patterns.md](patterns.md) for the coding rules.
+If you add a diagram, use Mermaid without a theme, with `fill:none`, strokes only, and no label `color`, so that it is readable in both light and dark mode.
