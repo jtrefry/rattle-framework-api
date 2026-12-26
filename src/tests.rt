@@ -83,7 +83,7 @@ fn subscribe(_: Visitor, Form(search): Form<Search>) -> String {
     search.q
 }
 
-/// Says of a route what `Upload` of `rattle-upload` does.
+/// Says of a route what `Upload` of `rattle-framework-upload` does.
 struct Files;
 
 impl<S> FromRequest<S> for Files {

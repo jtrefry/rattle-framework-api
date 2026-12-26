@@ -13,8 +13,8 @@ use std::sync::Arc;
 use json::{FromJson, Schema, ToJson};
 use store::{Folder, Store};
 use store_files::Files;
-use tiny_api::axum::{self, FromForm, HttpError, Json, Path, Query, State};
-use tiny_api::{routes, run, setting, Api, ApiKey, Config};
+use api::axum::{self, FromForm, HttpError, Json, Path, Query, State};
+use api::{routes, run, setting, Api, ApiKey, Config};
 
 #[derive(Clone)]
 struct App {

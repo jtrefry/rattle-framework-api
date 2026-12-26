@@ -89,7 +89,7 @@ fn bearer(request: &Request) -> Option<&str> {
 }
 
 /// State that knows the API's keys. An [`Api`](crate::Api) does already. A
-/// site of `rattle-web` implements this to have routes for programs too.
+/// site of `rattle-framework-web` implements this to have routes for programs too.
 pub trait HasKeys {
     fn keys(&self) -> &Keys;
 }

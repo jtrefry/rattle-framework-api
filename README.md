@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle Tiny API: Describe the API. Let AI write it. Let the compiler check it. The picture is of Stardust, a violet rattlesnake under a meteor shower.">
+  <img src="docs/brand/banner.jpg" width="100%" alt="Rattle API: Describe the API. Let AI write it. Let the compiler check it. The picture is of Stardust, a violet rattlesnake under a meteor shower.">
 </p>
 
-<h1 align="center">Rattle Tiny API</h1>
+<h1 align="center">Rattle API</h1>
 
 <p align="center">
   <b>Describe the API. Let AI write it. Let the compiler check it.</b><br>
@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/jtrefry/rattle-tiny-api/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-tiny-api/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
+  <a href="https://github.com/jtrefry/rattle-framework-api/actions/workflows/test.yml"><img src="https://github.com/jtrefry/rattle-framework-api/actions/workflows/test.yml/badge.svg?branch=main" alt="Tests"></a>
   <img src="https://img.shields.io/badge/never_panics-proved-12a071" alt="Never panics: proved">
   <img src="https://img.shields.io/badge/status-research_preview-orange" alt="Status: research preview">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License: MIT"></a>
@@ -24,7 +24,7 @@
 
 ## The design
 
-Rattle Tiny API is a framework for JSON APIs. You describe your data as types, write one function for each route, and list the routes in one table. The framework does the rest: it checks API keys, checks every request against your types, and generates the documentation.
+Rattle API is a framework for JSON APIs. You describe your data as types, write one function for each route, and list the routes in one table. The framework does the rest: it checks API keys, checks every request against your types, and generates the documentation.
 
 It is written in [Rattle](https://github.com/anthropics/rattle), Anthropic's research language. Rattle looks like Rust, and its compiler can prove things about your code.
 
@@ -40,7 +40,7 @@ This framework answers those questions with the compiler instead:
 
 When the build fails, your agent reads the error, fixes the code, and tries again. You can spend your review on what the API does.
 
-Building a website instead? Use [rattle-web](https://github.com/jtrefry/rattle-web). Both frameworks use the same small libraries, and one app can use both.
+Building a website instead? Use [rattle-framework-web](https://github.com/jtrefry/rattle-framework-web). Both frameworks use the same small libraries, and one app can use both.
 
 ## A complete API
 
@@ -58,8 +58,8 @@ use std::sync::Arc;
 use json::{FromJson, Schema, ToJson};
 use store::{Folder, Store};
 use store_files::Files;
-use tiny_api::axum::{self, FromForm, HttpError, Json, Path, Query, State};
-use tiny_api::{routes, run, setting, Api, ApiKey, Config};
+use api::axum::{self, FromForm, HttpError, Json, Path, Query, State};
+use api::{routes, run, setting, Api, ApiKey, Config};
 
 #[derive(Clone)]
 struct App {
@@ -152,7 +152,7 @@ CI builds this program on every change. In about 100 lines you get:
 - Documentation at `/openapi.json`, and health checks at `/health` and `/ready`
 - Logs, request IDs, size limits, timeouts, and a clean shutdown
 
-The notes are saved with [rattle-store](https://github.com/jtrefry/rattle-store), a separate library. If your API does not store anything, leave it out and your program is smaller.
+The notes are saved with [rattle-framework-store](https://github.com/jtrefry/rattle-framework-store), a separate library. If your API does not store anything, leave it out and your program is smaller.
 
 ## What the framework takes care of
 
@@ -185,9 +185,9 @@ The first build takes 10 minutes or more, because it also checks the proofs of R
 Give this to Claude Code, Cursor, or another coding agent on the same machine:
 
 ```text
-Build me an API for [your idea] with Rattle Tiny API, on this x86-64 Linux
+Build me an API for [your idea] with Rattle API, on this x86-64 Linux
 machine. First read
-https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/llms.txt and
+https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/llms.txt and
 start the app with the script named there. Keep #![never_panics] at the top.
 When the build refuses something, fix the code, and never remove the check.
 List any route you mark `public`, and why. Test it with curl.
@@ -201,11 +201,11 @@ Put the compiler and the libraries next to each other in one folder:
 mkdir rattle-dev && cd rattle-dev
 git clone https://github.com/anthropics/rattle
 git -C rattle checkout 3237c1496bb7566637d2bacf51c67d8c984d4e56
-for name in base http json crypto axum store store-files tiny-api; do git clone https://github.com/jtrefry/rattle-$name; done
+for name in base http json crypto axum store store-files api; do git clone https://github.com/jtrefry/rattle-framework-$name; done
 
 # Download the compiler, so that you do not have to build it
 mkdir -p rattle/rattle/build
-curl -fsSL -o rattle/rattle/build/rattle https://github.com/jtrefry/rattle-tiny-api/releases/download/rattle-3237c14/rattle
+curl -fsSL -o rattle/rattle/build/rattle https://github.com/jtrefry/rattle-framework-api/releases/download/rattle-3237c14/rattle
 echo "f33002fbf311d44a0c1d4df229dbcbed5bdb06e401a992fb12f615fdc35747e0  rattle/rattle/build/rattle" | sha256sum -c
 chmod +x rattle/rattle/build/rattle
 ```
@@ -213,7 +213,7 @@ chmod +x rattle/rattle/build/rattle
 Then build the example and start it with an API key:
 
 ```sh
-cd rattle-tiny-api && bazel build //:notes
+cd rattle-framework-api && bazel build //:notes
 export KEY=$(openssl rand -hex 32)
 API_KEYS=me:$KEY bazel-bin/notes
 ```

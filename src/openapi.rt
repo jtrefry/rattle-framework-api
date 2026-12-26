@@ -43,7 +43,7 @@ fn form(fields: &[Parameter]) -> Value {
 fn scheme(caller: &str) -> Option<Value> {
     match caller {
         "bearer" => Some(object(vec![("type", text("http")), ("scheme", text("bearer"))])),
-        // The name that `rattle-session` gives its cookie.
+        // The name that `rattle-framework-session` gives its cookie.
         "cookie" => Some(object(vec![("type", text("apiKey")), ("in", text("cookie")), ("name", text("session"))])),
         _ => None,
     }

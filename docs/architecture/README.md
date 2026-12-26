@@ -2,13 +2,13 @@
 
 ## The design
 
-An app built with Rattle Tiny API is one program. It contains the server, the framework, and your own code. The framework is a library, so your API lives in its own repo and depends on this one.
+An app built with Rattle API is one program. It contains the server, the framework, and your own code. The framework is a library, so your API lives in its own repo and depends on this one.
 
 ```mermaid
 flowchart TB
     client[Client]
     cloudRun[Cloud Run]
-    app[Your API, on rattle-tiny-api]
+    app[Your API, on rattle-framework-api]
     records[Files or PostgreSQL]
     client --> cloudRun --> app --> records
     classDef box fill:none,stroke:#64748b,stroke-width:1.5px
@@ -36,7 +36,7 @@ flowchart TB
     class client,cloudRun,serve,routes,handler,response box
 ```
 
-1. `serve`, in `rattle-axum`, accepts the connection. `rattle-http` reads the request and checks its size and timing.
+1. `serve`, in `rattle-framework-axum`, accepts the connection. `rattle-framework-http` reads the request and checks its size and timing.
 2. The table of routes finds the function that handles the request.
 3. The function's first argument, `ApiKey`, checks the caller's key. The other arguments read the path, the query and the body.
 4. Your function runs and returns a value, which is sent back as the response.
@@ -48,7 +48,7 @@ If any step fails, the caller gets an error and the later steps do not run.
 ```mermaid
 flowchart TB
     handler[Handler]
-    store[rattle-store]
+    store[rattle-framework-store]
     files[Files]
     postgres[PostgreSQL]
     memory[Memory, in tests]
@@ -63,7 +63,7 @@ flowchart TB
     class handler,store,files,postgres,memory,remote,other box
 ```
 
-Your handlers save data through `rattle-store`. Where the data is kept is your choice when you build the app: in files or in PostgreSQL. Tests use a store in memory. `Remote`, in `rattle-axum`, calls other JSON APIs.
+Your handlers save data through `rattle-framework-store`. Where the data is kept is your choice when you build the app: in files or in PostgreSQL. Tests use a store in memory. `Remote`, in `rattle-framework-axum`, calls other JSON APIs.
 
 ## Tests
 

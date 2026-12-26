@@ -9,7 +9,7 @@ DEPS = [
 ]
 
 rattle_library(
-    name = "tiny_api",
+    name = "api",
     const_eval = True,
     # A test that fails has to panic. The library itself may not.
     unproved_tests = [
@@ -21,16 +21,16 @@ rattle_library(
 )
 
 rattle_test(
-    name = "tiny_api_test",
+    name = "api_test",
     const_eval = True,
     size = "small",
-    crate = ":tiny_api",
-    # Only the test modules above go unproved. `:tiny_api` is proved in full.
+    crate = ":api",
+    # Only the test modules above go unproved. `:api` is proved in full.
     proved = False,
 )
 
 rattle_library(
-    name = "tiny_api_unproved",
+    name = "api_unproved",
     const_eval = True,
     proved = False,
     deps = DEPS,
@@ -43,7 +43,7 @@ rattle_binary(
     root = "examples/notes/main.rt",
     srcs = ["examples/notes/main.rt"],
     deps = DEPS + [
-        ":tiny_api",
+        ":api",
         "@rattle_framework_json//:json",
         "@rattle_framework_store//:store",
         "@rattle_framework_store_files//:store_files",

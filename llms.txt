@@ -1,8 +1,8 @@
-# Rattle Tiny API
+# Rattle API
 
 > A small framework for JSON APIs in Rattle, Anthropic's verified Rust-like language, designed for AI coding agents. API keys with a name on every route that is not marked public, OpenAPI 3.1 from your types, and a compiler that proves nothing can panic.
 
-Use Rattle Tiny API for JSON APIs. For pages, sign-in, and browser apps, use Rattle Web: https://raw.githubusercontent.com/jtrefry/rattle-web/main/llms.txt
+Use Rattle API for JSON APIs. For pages, sign-in, and browser apps, use Rattle Web: https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/llms.txt
 
 ## Start an app
 
@@ -24,25 +24,25 @@ Then read `my-api/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 - "an_earlier_route_takes_its_requests" means that an earlier route in the table hides a later one.
 - Set `const_eval = True` on every Bazel target that uses `routes!`.
 - Rattle is a research preview, for x86-64 Linux, with no TLS. Say so to the user before they deploy anything.
-- The app is a `Clone` struct of `Arc`s that implements `Api`: `config`, and `ready` if it has a store. `tiny_api::routes!` adds `/health`, `/ready`, and `/openapi.json`, so do not write those.
+- The app is a `Clone` struct of `Arc`s that implements `Api`: `config`, and `ready` if it has a store. `api::routes!` adds `/health`, `/ready`, and `/openapi.json`, so do not write those.
 - Start every handler with `ApiKey(me): ApiKey`. `me` is who is calling. Write `public` on a route only when strangers may call it, and then leave `ApiKey` out.
 - Derive `FromJson`, `ToJson`, and `Schema` for bodies. Return `Result<Json<T>, HttpError>`. Do not build JSON by hand.
-- Keep records with `rattle-store`, and `rattle-store-files` or `rattle-store-postgres`. Read and then write in one `store.change(|change| ...)`, and do nothing else in it. Give each caller a folder: `Folder::root().folder("notes")?.folder(&me)?`.
+- Keep records with `rattle-framework-store`, and `rattle-framework-store-files` or `rattle-framework-store-postgres`. Read and then write in one `store.change(|change| ...)`, and do nothing else in it. Give each caller a folder: `Folder::root().folder("notes")?.folder(&me)?`.
 - Test handlers with `axum::call(&app, &request)`, `Keys::parse("ana:0123456789abcdef")` and `Store::memory()`, with no network.
 - `API_KEYS` is `NAME:KEY,NAME:KEY`, with keys of 16 characters or more. Never write a key into the code.
 
 ## Docs
 
 - [What the whole family can do](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md): look here before you write something yourself
-- [README](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/README.md): a whole API, setup, and limits
-- [Reference](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/docs/reference.md): the parts, settings, and Cloud Run
-- [Coding patterns](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/docs/architecture/patterns.md)
+- [README](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/README.md): a whole API, setup, and limits
+- [Reference](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/reference.md): the parts, settings, and Cloud Run
+- [Coding patterns](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/architecture/patterns.md)
 
 ## Examples
 
-- [notes](https://raw.githubusercontent.com/jtrefry/rattle-tiny-api/main/examples/notes/main.rt): a whole API with records
+- [notes](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/examples/notes/main.rt): a whole API with records
 
 ## Optional
 
-- [rattle-axum](https://raw.githubusercontent.com/jtrefry/rattle-axum/main/README.md): extractors, WebSockets, streams, and the server
+- [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md): extractors, WebSockets, streams, and the server
 - [Rattle Trail's API](https://github.com/jtrefry/rattle-trail/tree/main/api): a larger API built on this
