@@ -4,8 +4,8 @@ load("@rattle//bazel:rules.bzl", "rattle_binary", "rattle_library", "rattle_test
 
 DEPS = [
     "@rattle//library/std",
-    "@rattle_axum//:axum",
-    "@rattle_crypto//:crypto",
+    "@rattle_framework_axum//:axum",
+    "@rattle_framework_crypto//:crypto",
 ]
 
 rattle_library(
@@ -44,8 +44,8 @@ rattle_binary(
     srcs = ["examples/notes/main.rt"],
     deps = DEPS + [
         ":tiny_api",
-        "@rattle_json//:json",
-        "@rattle_store//:store",
-        "@rattle_store_files//:store_files",
+        "@rattle_framework_json//:json",
+        "@rattle_framework_store//:store",
+        "@rattle_framework_store_files//:store_files",
     ],
 )
