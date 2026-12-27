@@ -115,6 +115,33 @@ routes! { App, [closed] {
     GET "/docs.json" public => crate::document::<App>,
 } }
 
+/// An API that only programs with a key use.
+#[derive(Clone)]
+struct ForPrograms(Arc<Config>);
+
+impl Api for ForPrograms {
+    const TITLE: &'static str = "Numbers";
+    const VERSION: &'static str = "1.0.0";
+
+    fn config(&self) -> &Config {
+        &self.0
+    }
+}
+
+fn number(_: ApiKey) -> &'static str {
+    "7"
+}
+
+routes! { ForPrograms {
+    GET "/number" => number,
+} }
+
+#[test]
+fn the_document_names_only_the_ways_to_sign_in_that_there_are() {
+    let document = json::to_string(&crate::openapi(&axum::api::<ForPrograms>(), "Numbers", "1.0.0")).unwrap();
+    assert!(document.contains(r#""securitySchemes":{"bearer":{"type":"http","scheme":"bearer"}}"#), "{document}");
+}
+
 fn app() -> App {
     let mut config = Config::new();
     config.keys = Keys::parse(&format!("ana:{ANA},ben:{BEN}")).unwrap();
