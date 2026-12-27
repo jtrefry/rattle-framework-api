@@ -49,7 +49,17 @@ fn parsed<T: FromStr>(name: &str, value: &str, other: T) -> io::Result<T> {
     if value.is_empty() {
         return Ok(other);
     }
-    value.parse::<T>().map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, format!("{name} has a value that cannot be used")))
+    value.parse::<T>().map_err(|_| unusable(name))
+}
+
+fn unusable(name: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, format!("{name} has a value that cannot be used"))
+}
+
+/// [`parsed`], for a limit that at 0 would leave no request an answer.
+fn above_zero<T: FromStr + Default + PartialEq>(name: &str, value: &str, other: T) -> io::Result<T> {
+    let limit = parsed(name, value, other)?;
+    if limit == T::default() { Err(unusable(name)) } else { Ok(limit) }
 }
 
 impl Config {
@@ -84,10 +94,10 @@ impl Config {
         Ok(Config {
             bind_address: parsed("BIND_ADDRESS", &get("BIND_ADDRESS"), usual.bind_address)?,
             port: parsed("PORT", &get("PORT"), usual.port)?,
-            max_header_bytes: parsed("MAX_HEADER_BYTES", &get("MAX_HEADER_BYTES"), usual.max_header_bytes)?,
+            max_header_bytes: above_zero("MAX_HEADER_BYTES", &get("MAX_HEADER_BYTES"), usual.max_header_bytes)?,
             max_body_bytes: parsed("MAX_BODY_BYTES", &get("MAX_BODY_BYTES"), usual.max_body_bytes)?,
-            timeout: Duration::from_millis(parsed("REQUEST_TIMEOUT_MS", &get("REQUEST_TIMEOUT_MS"), 30_000)?),
-            max_connections: parsed("MAX_CONNECTIONS", &get("MAX_CONNECTIONS"), usual.max_connections)?,
+            timeout: Duration::from_millis(above_zero("REQUEST_TIMEOUT_MS", &get("REQUEST_TIMEOUT_MS"), 30_000)?),
+            max_connections: above_zero("MAX_CONNECTIONS", &get("MAX_CONNECTIONS"), usual.max_connections)?,
             keys: Keys::parse(&get("API_KEYS"))?,
         })
     }
@@ -152,7 +162,7 @@ mod tests {
 
     #[test]
     fn a_setting_that_cannot_be_used_stops_the_start() {
-        for (name, value) in [("PORT", "nope"), ("PORT", "70000"), ("BIND_ADDRESS", "example.test"), ("MAX_BODY_BYTES", "-1"), ("API_KEYS", "no-name-here-at-all")] {
+        for (name, value) in [("PORT", "nope"), ("PORT", "70000"), ("BIND_ADDRESS", "example.test"), ("MAX_BODY_BYTES", "-1"), ("API_KEYS", "no-name-here-at-all"), ("MAX_HEADER_BYTES", "0"), ("REQUEST_TIMEOUT_MS", "0"), ("MAX_CONNECTIONS", "0")] {
             let error = read(&[(name, value)]).err().unwrap();
             assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
             assert!(format!("{error}").contains(name), "{error}");
