@@ -229,6 +229,14 @@ fn the_document_says_what_each_route_takes_and_who_may_call_it() {
         assert!(document.contains(part), "{part} is not in {document}");
     }
     let count = |part: &str| document.matches(part).count();
+    // A path is there once, with all its methods, and only a route that takes a body says so.
+    let value = json::from_str(&document).unwrap();
+    let methods = |path: &str| match value.get("paths").and_then(|paths| paths.get(path)) {
+        Some(json::Value::Object(methods)) => methods.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>(),
+        _ => Vec::new(),
+    };
+    assert_eq!((methods("/notes/{id}"), methods("/search")), (vec!["get".to_string(), "put".to_string()], vec!["get".to_string()]));
+    assert_eq!((count(r#""/notes/{id}":"#), count(r#""requestBody""#)), (1, 3));
     // Notes twice, the search, the files and the document itself; the form; and three that are public.
     assert_eq!((count(r#""security":[{"bearer":[]}]"#), count(r#""security":[{"cookie":[]}]"#), count(r#""security":[]"#)), (5, 1, 3));
 }

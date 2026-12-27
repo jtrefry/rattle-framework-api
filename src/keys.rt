@@ -139,6 +139,8 @@ mod tests {
             assert_eq!(keys.holder(wrong), None, "{wrong}");
         }
         assert_eq!(Keys::none().holder(""), None);
+        let long = "a".repeat(64);
+        assert_eq!(Keys::parse(&format!("{long}:{ANA}")).unwrap().holder(ANA), Some(long.as_str()));
         assert!(Keys::parse(" , ").unwrap() == Keys::none());
     }
 
