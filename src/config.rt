@@ -147,6 +147,7 @@ mod tests {
         let serve = config.serve();
         assert_eq!((serve.max_connections, serve.timeout), (7, Duration::from_millis(1500)));
         assert_eq!((config.max_header_bytes, config.max_body_bytes), (128, 256));
+        assert_eq!((serve.limits.max_header_bytes, serve.limits.max_body_bytes), (128, 256));
     }
 
     #[test]
@@ -156,5 +157,12 @@ mod tests {
             assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
             assert!(format!("{error}").contains(name), "{error}");
         }
+    }
+
+    #[test]
+    fn a_setting_comes_from_the_environment() {
+        // Bazel sets this one for every test.
+        assert_ne!(setting("TEST_TMPDIR", "other"), "other");
+        assert_eq!(setting("RATTLE_TEST_IS_NOT_SET", "other"), "other");
     }
 }
