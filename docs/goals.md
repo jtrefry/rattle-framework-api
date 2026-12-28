@@ -1,6 +1,6 @@
 # Progress
 
-The goals that all our repos share are in [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md). This page shows what is done in this one: 15 of 16 (94%).
+The goals that all our repos share are in [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md). This page shows what is done in this one: 16 of 16 (100%).
 
 - [x] 1. An HTTP server with a health check
 - [x] 2. Routes, handlers, typed arguments, responses and shared state
@@ -17,4 +17,4 @@ The goals that all our repos share are in [rattle-framework](https://github.com/
 - [x] 13. No sample routes inside the framework
 - [x] 14. Listing and deleting records, now in `rattle-framework-store`
 - [x] 15. Documentation for building a new API
-- [ ] 16. A release that apps can pin to
+- [x] 16. A release that apps can pin to
