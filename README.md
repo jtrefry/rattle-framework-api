@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-api">A complete API</a> · <a href="#start-your-own">Start your own</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#the-design">The design</a> · <a href="#a-complete-api">A complete API</a> · <a href="#start-your-own">Start your own</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
@@ -192,6 +192,34 @@ start the app with the script named there. Keep #![never_panics] at the top.
 When the build refuses something, fix the code, and never remove the check.
 List any route you mark `public`, and why. Test it with curl.
 ```
+
+## How do I add this library to my app?
+
+Rattle API is the Bazel module `rattle_framework_api`. How you add it depends on how the app was created. An app created with the rattle-framework script keeps its libraries as git submodules, and the script adds this library for you. A hand-built app can clone this library and point Bazel at that folder. The shared registry and clone instructions are on [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
+
+### How do I add it with the script?
+
+If you created your app with [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md), run this command in the app's folder:
+
+```sh
+python3 libs/rattle-framework/scripts/app.py add api
+```
+
+The script also adds any other libraries that this one needs.
+
+### How do I add it by cloning the library?
+
+If you set up your app by hand, clone this repository next to the app. Then add this to `MODULE.bazel`, and add `@rattle_framework_api//:api` to the `deps` in `BUILD.bazel`:
+
+```
+bazel_dep(name = "rattle_framework_api")
+local_path_override(
+    module_name = "rattle_framework_api",
+    path = "../rattle-framework-api",
+)
+```
+
+The `local_path_override` tells Bazel to use that clone. For the shared registry and clone instructions, see [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
 
 ## Run the example above
 
