@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="#the-design">The design</a> · <a href="#a-complete-api">A complete API</a> · <a href="#start-your-own">Start your own</a> · <a href="#how-do-i-add-this-library-to-an-app">How do I add this library to an app?</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
+  <a href="#the-design">The design</a> · <a href="#a-complete-api">A complete API</a> · <a href="#start-your-own">Start your own</a> · <a href="#how-do-i-add-this-library-to-my-app">How do I add this library to my app?</a> · <a href="docs/reference.md">Reference</a> · <a href="llms.txt">For AI agents</a> · <a href="https://rattletrail.com"><b>Play the showcase</b></a>
 </p>
 
 ---
@@ -193,7 +193,7 @@ When the build refuses something, fix the code, and never remove the check.
 List any route you mark `public`, and why. Test it with curl.
 ```
 
-## How do I add this library to an app?
+## How do I add this library to my app?
 
 Rattle API is the Bazel module `rattle_framework_api`. How you add it depends on how the app was created. An app created with the rattle-framework script keeps its libraries as git submodules, and the script adds this library for you. A hand-built app can clone this library and point Bazel at that folder. The shared registry and clone instructions are on [Start an app](https://github.com/jtrefry/rattle-framework/blob/main/docs/start.md).
 
