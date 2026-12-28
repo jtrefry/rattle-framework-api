@@ -12,11 +12,12 @@
 - Use the Rust dialect and Bazel. Start each file with `SPDX-License-Identifier: MIT`. Put no copyright notice of our own on anything, and keep every notice of an outside project.
 - Return `Result` from parse, IO, and handlers. Map errors to HTTP responses.
 - Bound header and body reads. Share state through `State`. Listen on `BIND_ADDRESS`, default `127.0.0.1`, and `PORT`, default `8080`.
+- **A route must never look open when it is not.** If the OpenAPI file does not know a caller type, it shows a general sign-in entry. A test has a caller type of its own for this.
 - Write unit tests and integration tests. A change is done when `bazel test` passes.
 - When a goal is done, update the count, percent, and checklist in `docs/goals.md`.
 - `README.md` is for people and agents choosing a framework. Every claim in it must be true of `main`. Update `llms.txt` with it.
 - Write documentation that a person understands at first reading: the design first, then why, then the details. See the [writing rules](https://github.com/jtrefry/rattle-framework/blob/main/AGENTS.md).
 - Mermaid diagrams: leave the theme unset. Use `fill:none`, stroke only, and no label `color`.
 - Move the pinned libraries together, never one by one: `../rattle-framework/scripts/pins.py update .`. The order is the one in the [map](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md), from the bottom up.
-- Local Bazel builds use sibling clones under the parent folder. Publish a library with a git tag. Rattle has no official crate registry.
+- Local Bazel builds use sibling clones under the parent folder. Publish a library with a git tag.
 - Read `docs/architecture/` for diagrams and patterns.
