@@ -142,6 +142,78 @@ fn the_document_names_only_the_ways_to_sign_in_that_there_are() {
     assert!(document.contains(r#""securitySchemes":{"bearer":{"type":"http","scheme":"bearer"}}"#), "{document}");
 }
 
+/// Callers that an app reads in its own way. One says which header it reads,
+/// and the other says nothing.
+struct Badge;
+struct Guest;
+
+impl Caller for Badge {}
+impl Caller for Guest {}
+
+impl<S> FromRequest<S> for Badge {
+    fn from_request(_call: &mut Call, _state: &S) -> Result<Badge, Response> {
+        Ok(Badge)
+    }
+
+    fn describe(operation: &mut Operation, _types: &mut Types) {
+        operation.caller = Some("X-Badge");
+    }
+}
+
+impl<S> FromRequest<S> for Guest {
+    fn from_request(_call: &mut Call, _state: &S) -> Result<Guest, Response> {
+        Ok(Guest)
+    }
+
+    fn describe(_operation: &mut Operation, _types: &mut Types) {}
+}
+
+/// An API with its own ways to sign in.
+#[derive(Clone)]
+struct OwnWays(Arc<Config>);
+
+impl Api for OwnWays {
+    const TITLE: &'static str = "Doors";
+    const VERSION: &'static str = "1.0.0";
+
+    fn config(&self) -> &Config {
+        &self.0
+    }
+}
+
+fn badge(_: Badge) -> &'static str {
+    "open"
+}
+
+fn guest(_: Guest) -> &'static str {
+    "open"
+}
+
+fn anybody() -> &'static str {
+    "open"
+}
+
+routes! { OwnWays {
+    GET "/badge" => badge,
+    GET "/guest" => guest,
+    GET "/anybody" public => anybody,
+} }
+
+#[test]
+fn a_route_with_a_caller_of_its_own_does_not_look_open() {
+    let document = crate::openapi(&axum::api::<OwnWays>(), "Doors", "1.0.0");
+    let security = |path: &str| {
+        let route = document.get("paths").and_then(|paths| paths.get(path)).and_then(|methods| methods.get("get"));
+        json::to_string(route.and_then(|route| route.get("security")).unwrap()).unwrap()
+    };
+    assert_eq!(security("/badge"), r#"[{"X-Badge":[]}]"#);
+    assert_eq!(security("/guest"), r#"[{"caller":[]}]"#);
+    assert_eq!(security("/anybody"), "[]");
+    let document = json::to_string(&document).unwrap();
+    assert!(document.contains(r#""X-Badge":{"type":"apiKey","in":"header","name":"X-Badge"}"#), "{document}");
+    assert!(document.contains(r#""caller":{"type":"apiKey","in":"header","name":"Authorization","#), "{document}");
+}
+
 fn app() -> App {
     let mut config = Config::new();
     config.keys = Keys::parse(&format!("ana:{ANA},ben:{BEN}")).unwrap();
