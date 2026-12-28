@@ -4,9 +4,9 @@
 
 Use Rattle API for JSON APIs. For pages, sign-in, and browser apps, use Rattle Web: https://raw.githubusercontent.com/jtrefry/rattle-framework-web/main/llms.txt
 
-## Start an app
+## How do I start an app?
 
-On x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`:
+You need x86-64 Linux, with git, python3, and Bazelisk installed as `bazel`. The script creates a small API that already works.
 
 ```
 git clone https://github.com/jtrefry/rattle-framework
@@ -15,7 +15,7 @@ python3 rattle-framework/scripts/app.py new my-api --api
 
 Then read `my-api/AGENTS.md`. Add a library with `python3 libs/rattle-framework/scripts/app.py add NAME` in the app's folder, never by hand.
 
-## Rules
+## What rules should an agent follow?
 
 - Start the root file with `#![dialect(Rust)]` and `#![never_panics]`, as the script does. Never remove `#![never_panics]` or add `proved = False` to get past an error.
 - "`f` has goals that its tactic doesn't prove" means that `f` could panic at the line named. Use `get(i)` for `items[i]`, `saturating_add` or `checked_sub` for `+` and `-`, `checked_div` for `/`, and `?`, `unwrap_or`, or `let else` for `unwrap`.
@@ -31,19 +31,19 @@ Then read `my-api/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 - Test handlers with `axum::call(&app, &request)`, `Keys::parse("ana:0123456789abcdef")` and `Store::memory()`, with no network.
 - `API_KEYS` is `NAME:KEY,NAME:KEY`, with keys of 16 characters or more. Never write a key into the code.
 
-## Docs
+## Where is the documentation?
 
-- [What the whole family can do](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md): look here before you write something yourself
-- [README](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/README.md): a whole API, setup, and limits
-- [Reference](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/reference.md): the parts, settings, and Cloud Run
-- [Coding patterns](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/architecture/patterns.md)
+- Look in [what the whole family can do](https://raw.githubusercontent.com/jtrefry/rattle-framework/main/docs/features.md) before you write something yourself.
+- The [README](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/README.md) shows a whole API, the setup, and the limits.
+- The [reference](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/reference.md) lists the parts, the settings, and Cloud Run.
+- [Coding patterns](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/docs/architecture/patterns.md) keep an API consistent and easy to test.
 
-## Examples
+## Which example can I copy?
 
-- [notes](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/examples/notes/main.rt): a whole API with records
+- [notes](https://raw.githubusercontent.com/jtrefry/rattle-framework-api/main/examples/notes/main.rt) is a whole API with records.
 
-## Optional
+## Which libraries can I add?
 
-- [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md): extractors, streams, and the server
-- [rattle-framework-websocket](https://raw.githubusercontent.com/jtrefry/rattle-framework-websocket/main/README.md): live messages
-- [Rattle Trail's API](https://github.com/jtrefry/rattle-trail/tree/main/api): a larger API built on this
+- [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md) provides extractors, streams, and the server.
+- [rattle-framework-websocket](https://raw.githubusercontent.com/jtrefry/rattle-framework-websocket/main/README.md) provides live messages.
+- [Rattle Trail's API](https://github.com/jtrefry/rattle-trail/tree/main/api) is a larger API built on this framework.

@@ -1,8 +1,8 @@
-# Architecture
+# How is Rattle API put together?
 
-## The design
+## What is the design?
 
-An app built with Rattle API is one program. It contains the server, the framework, and your own code. The framework is a library, so your API lives in its own repo and depends on this one.
+An app built with Rattle API is one program. That program contains the server, the framework, and your own code. The framework is a library, so your API lives in its own repo and depends on this one.
 
 ```mermaid
 flowchart TB
@@ -15,13 +15,17 @@ flowchart TB
     class client,cloudRun,app,records box
 ```
 
-## Why it is built this way
+## Why is it built this way?
 
-- **One program is easy to run.** You copy one file to a server, or put it in a container.
-- **HTTPS is left to a proxy,** such as Cloud Run or Caddy, because Rattle does not support TLS yet.
-- **The framework does not store data.** Your API chooses a library for that, or none. This keeps an API without data small.
+One program is easy to run. You copy one file to a server, or you put that file in a container.
 
-## How a request travels through the code
+HTTPS is left to a proxy, such as Cloud Run or Caddy, because Rattle does not support TLS yet.
+
+The framework does not store data. Your API chooses a library for that, or it chooses none. An API without data stays small.
+
+## How does a request travel through the code?
+
+A request arrives at the server, then the route table chooses a handler, then your function returns a value. The diagram shows that path. The steps below name the library that does each part.
 
 ```mermaid
 flowchart TB
@@ -38,12 +42,14 @@ flowchart TB
 
 1. `run` or `run_until`, in `rattle-framework-axum`, accepts the connection. `rattle-framework-http` reads the request and checks its size and timing.
 2. The table of routes finds the function that handles the request.
-3. The function's first argument, `ApiKey`, checks the caller's key. The other arguments read the path, the query and the body.
-4. Your function runs and returns a value, which is sent back as the response.
+3. The function's first argument, `ApiKey`, checks the caller's key. The other arguments read the path, the query, and the body.
+4. Your function runs and returns a value, which the server sends back as the response.
 
-If any step fails, the caller gets an error and the later steps do not run.
+If any step fails, the caller gets an error, and the later steps do not run.
 
-## Data and other APIs
+## Where do handlers save data, and how do they call other APIs?
+
+Your handlers save data through `rattle-framework-store`. You choose where the data is kept when you build the app: in files, or in PostgreSQL. Tests use a store in memory. `Remote`, in `rattle-framework-axum`, calls other JSON APIs.
 
 ```mermaid
 flowchart TB
@@ -63,13 +69,11 @@ flowchart TB
     class handler,store,files,postgres,memory,remote,other box
 ```
 
-Your handlers save data through `rattle-framework-store`. Where the data is kept is your choice when you build the app: in files or in PostgreSQL. Tests use a store in memory. `Remote`, in `rattle-framework-axum`, calls other JSON APIs.
+## How is the code tested?
 
-## Tests
+There are two kinds of tests. Unit tests check functions such as parsing and routing without a network. Integration tests start a real server on a free port and check its responses.
 
-There are two kinds. Unit tests check functions such as parsing and routing without a network. Integration tests start a real server on a free port and check its responses.
-
-## More
+## Where can I read more?
 
 - [How the libraries fit together](https://github.com/jtrefry/rattle-framework/blob/main/docs/dependencies.md)
 - [Coding patterns](patterns.md)

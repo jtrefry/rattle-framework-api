@@ -1,6 +1,8 @@
-# Progress
+# What is done in this library?
 
-The goals that all our repos share are in [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md). This page shows what is done in this one: 16 of 16 (100%).
+The goals that every Rattle framework repo shares are in [rattle-framework](https://github.com/jtrefry/rattle-framework/blob/main/docs/goals.md). This page records the goals that belong to Rattle API.
+
+All 16 of those goals are done. Apps can pin to the published [v0.3.0](https://github.com/jtrefry/rattle-framework-api/releases/tag/v0.3.0) release.
 
 - [x] 1. An HTTP server with a health check
 - [x] 2. Routes, handlers, typed arguments, responses and shared state
