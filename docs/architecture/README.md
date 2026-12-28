@@ -27,16 +27,16 @@ flowchart TB
 flowchart TB
     client[Client]
     cloudRun[Cloud Run]
-    serve[serve]
+    run[run]
     routes[Route table]
     handler[Handler]
     response[Response]
-    client --> cloudRun --> serve --> routes --> handler --> response
+    client --> cloudRun --> run --> routes --> handler --> response
     classDef box fill:none,stroke:#64748b,stroke-width:1.5px
-    class client,cloudRun,serve,routes,handler,response box
+    class client,cloudRun,run,routes,handler,response box
 ```
 
-1. `serve`, in `rattle-framework-axum`, accepts the connection. `rattle-framework-http` reads the request and checks its size and timing.
+1. `run` or `run_until`, in `rattle-framework-axum`, accepts the connection. `rattle-framework-http` reads the request and checks its size and timing.
 2. The table of routes finds the function that handles the request.
 3. The function's first argument, `ApiKey`, checks the caller's key. The other arguments read the path, the query and the body.
 4. Your function runs and returns a value, which is sent back as the response.

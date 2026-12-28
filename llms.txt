@@ -44,5 +44,6 @@ Then read `my-api/AGENTS.md`. Add a library with `python3 libs/rattle-framework/
 
 ## Optional
 
-- [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md): extractors, WebSockets, streams, and the server
+- [rattle-framework-axum](https://raw.githubusercontent.com/jtrefry/rattle-framework-axum/main/README.md): extractors, streams, and the server
+- [rattle-framework-websocket](https://raw.githubusercontent.com/jtrefry/rattle-framework-websocket/main/README.md): live messages
 - [Rattle Trail's API](https://github.com/jtrefry/rattle-trail/tree/main/api): a larger API built on this
