@@ -39,13 +39,25 @@ fn form(fields: &[Parameter]) -> Value {
     ])
 }
 
-/// How a caller of this kind signs in, for the kinds that OpenAPI has.
-fn scheme(caller: &str) -> Option<Value> {
+/// The kind of caller that a route needs, unless it is public. A type of the
+/// app's own may not say how it signs in, and still the route is not open.
+fn kind(operation: &Operation) -> Option<&'static str> {
+    if operation.public { None } else { Some(operation.caller.unwrap_or("caller")) }
+}
+
+/// How a caller of this kind signs in.
+fn scheme(caller: &str) -> Value {
     match caller {
-        "bearer" => Some(object(vec![("type", text("http")), ("scheme", text("bearer"))])),
+        "bearer" => object(vec![("type", text("http")), ("scheme", text("bearer"))]),
         // The name that `rattle-framework-session` gives its cookie.
-        "cookie" => Some(object(vec![("type", text("apiKey")), ("in", text("cookie")), ("name", text("session"))])),
-        _ => None,
+        "cookie" => object(vec![("type", text("apiKey")), ("in", text("cookie")), ("name", text("session"))]),
+        "caller" => object(vec![
+            ("type", text("apiKey")),
+            ("in", text("header")),
+            ("name", text("Authorization")),
+            ("description", text("This API has its own way to sign in, which it does not describe here.")),
+        ]),
+        header => object(vec![("type", text("apiKey")), ("in", text("header")), ("name", text(header))]),
     }
 }
 
@@ -99,8 +111,7 @@ fn describe(operation: &Operation) -> Value {
     let error = object(vec![("$ref", text("#/components/responses/Error"))]);
     let status = if operation.websocket { "101" } else { "200" };
     fields.push(("responses", object(vec![(status, object(good)), ("default", error)])));
-    let who = operation.caller.filter(|name| !operation.public && scheme(name).is_some());
-    let need = who.map(|name| object(vec![(name, Value::Array(Vec::new()))]));
+    let need = kind(operation).map(|name| object(vec![(name, Value::Array(Vec::new()))]));
     fields.push(("security", Value::Array(need.into_iter().collect())));
     object(fields)
 }
@@ -132,11 +143,10 @@ pub fn openapi(api: &Api, title: &str, version: &str) -> Value {
         ("info", object(vec![("title", text(title)), ("version", text(version))])),
         ("paths", Value::Object(paths)),
     ];
-    let schemes = ["bearer", "cookie"]
-        .into_iter()
-        .filter(|name| api.operations().iter().any(|operation| !operation.public && operation.caller == Some(*name)))
-        .filter_map(|name| Some((name, scheme(name)?)))
-        .collect::<Vec<_>>();
+    let mut kinds: Vec<&'static str> = api.operations().iter().filter_map(kind).collect();
+    kinds.sort_unstable();
+    kinds.dedup();
+    let schemes: Vec<_> = kinds.into_iter().map(|name| (name, scheme(name))).collect();
     if !schemes.is_empty() {
         components.push(("securitySchemes", object(schemes)));
     }
