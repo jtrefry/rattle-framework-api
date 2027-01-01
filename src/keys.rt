@@ -39,7 +39,9 @@ fn is_name(name: &str) -> bool {
 
 impl Keys {
     /// No keys, so nobody gets in.
-    pub fn none() -> Keys {
+    pub fn none() -> Keys
+        ensures { result.field-0 ≡ [] }
+    {
         Keys(Vec::new())
     }
 

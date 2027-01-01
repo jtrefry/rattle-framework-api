@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: MIT
+
+//! How long the main functions take. `maraca bench` builds and runs this
+//! program, and reads the lines that it prints:
+//! `BENCH <function> <nanoseconds for one call> <MB per second>`.
+
+#![dialect(Rust)]
+
+use std::hint::black_box;
+use std::time::Instant;
+
+use api::axum::http::{parse_request, Limits};
+use api::axum::{self, Json, Path};
+use api::{document, routes, Api, ApiKey, Config, Keys};
+
+const ROUNDS: u32 = 7;
+
+/// The fastest of some rounds, since everything else on the computer can only
+/// make a round slower.
+fn measure(name: &str, calls: u32, bytes: usize, work: impl Fn()) {
+    let mut best = f64::MAX;
+    for _ in 0..ROUNDS {
+        let start = Instant::now();
+        for _ in 0..calls {
+            work();
+        }
+        let each = start.elapsed().as_nanos() as f64 / calls as f64;
+        if each < best {
+            best = each;
+        }
+    }
+    println!("BENCH {name} {best:.1} {:.1}", bytes as f64 * 1000.0 / best);
+}
+
+#[derive(Clone)]
+struct App {
+    config: Config,
+}
+
+impl Api for App {
+    const TITLE: &'static str = "Bench";
+    const VERSION: &'static str = "1.0.0";
+
+    fn config(&self) -> &Config {
+        &self.config
+    }
+}
+
+fn note(ApiKey(me): ApiKey, Path(id): Path<String>) -> Json<Vec<String>> {
+    Json(vec![me, id])
+}
+
+routes! { App {
+    /// Read a note
+    GET "/notes/{id}" => note,
+} }
+
+fn main() {
+    let keys = "ana:5f2b9c1e7a404d7b5f2b9c1e7a404d7b,ben:0123456789abcdef0123456789abcdef";
+    measure("keys_parse", 5_000, keys.len(), || {
+        black_box(Keys::parse(black_box(keys)).is_ok());
+    });
+    let mut config = Config::new();
+    if let Ok(keys) = Keys::parse(keys) {
+        config.keys = keys;
+    }
+    let app = App { config };
+    for (name, head) in [
+        ("call_with_a_key", "GET /notes/17 HTTP/1.1\r\nHost: example.com\r\nAuthorization: Bearer 0123456789abcdef0123456789abcdef\r\n\r\n"),
+        ("call_without_a_key", "GET /notes/17 HTTP/1.1\r\nHost: example.com\r\n\r\n"),
+    ] {
+        if let Ok(request) = parse_request(head.as_bytes(), b"", &Limits::new()) {
+            measure(name, 5_000, head.len(), || {
+                black_box(axum::call(&app, black_box(&request)));
+            });
+        }
+    }
+    measure("document", 500, 0, || {
+        black_box(document::<App>());
+    });
+}
