@@ -64,7 +64,12 @@ fn above_zero<T: FromStr + Default + PartialEq>(name: &str, value: &str, other: 
 
 impl Config {
     /// What holds when nothing is set.
-    pub fn new() -> Config {
+    pub fn new() -> Config
+        ensures {
+            (result.port ≡ 8080) × (result.max_header_bytes ≡ 8192) × (result.max_body_bytes ≡ 1048576)
+            × (result.max_connections ≡ 256) × (result.keys.field-0 ≡ [])
+        }
+    {
         Config {
             bind_address: IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
             port: 8080,
@@ -108,7 +113,13 @@ impl Config {
     }
 
     /// The same limits, for the server.
-    pub fn serve(&self) -> ServeConfig {
+    pub fn serve(&self) -> ServeConfig
+        ensures {
+            (result.limits.max_header_bytes ≡ self.now.max_header_bytes)
+            × (result.limits.max_body_bytes ≡ self.now.max_body_bytes)
+            × (result.timeout ≡ self.now.timeout) × (result.max_connections ≡ self.now.max_connections)
+        }
+    {
         let mut serve = ServeConfig::new();
         serve.limits = Limits::with_caps(self.max_header_bytes, self.max_body_bytes);
         serve.timeout = self.timeout;

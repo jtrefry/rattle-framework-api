@@ -2,6 +2,8 @@
 
 //! The routes of an API.
 
+ghost { from text.TextBytes use bytes };
+
 use std::io;
 
 use axum::http::Response;
@@ -90,7 +92,10 @@ pub fn guard<A: Api>(app: &A, call: &mut Call) -> Option<Response> {
 }
 
 /// `GET /health`.
-pub fn health() -> &'static str {
+#[total]
+pub fn health() -> &'static str
+    ensures { result.now ≡ bytes "ok" }
+{
     "ok"
 }
 

@@ -265,7 +265,7 @@ curl localhost:8080/notes/1  # refused, because there is no key
 ## Before you use it in production
 
 - **Rattle is a research preview.** Anthropic says that it is not maintained, has not been security audited, and should not be used in production. The same is true of this framework. Use it to learn and to build prototypes.
-- **Know what the proof covers.** The compiler proves that your code is memory safe and can never panic. It does not prove that the code does the right thing, so you still need tests.
+- **Know what the proof covers.** The compiler proves that your code is memory safe and can never panic. It does not prove that the code does the right thing, so you still need tests. Some parts of the library are proved to do that too: without any setting, an API has no keys, so nobody gets in, and `Config::serve` gives the server exactly the limits of your `Config`.
 - **An API key opens every route.** The framework tells you who is calling. Your code decides what that caller may see. The easiest way is a separate folder for each caller, as in the example.
 - **There is no TLS.** Put a proxy such as Caddy or Cloud Run in front of your API to get HTTPS. A `Dockerfile` for [Cloud Run](docs/reference.md#cloud-run) is included. Your API cannot call `https://` addresses yet.
 - **Running out of memory** still stops the program, so use something that restarts it.
