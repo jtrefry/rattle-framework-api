@@ -103,4 +103,4 @@ Run the tests with `bazel test //:api_test //:notes`. GitHub Actions runs the sa
 
 CI uses a prebuilt compiler from the [`rattle-3237c14`](https://github.com/jtrefry/rattle-framework-api/releases/tag/rattle-3237c14) release and checks its SHA-256 before using it. It uses one fixed commit of each library. To move them all to the newest versions, run `../rattle-framework/scripts/pins.py update .`.
 
-Rattle does not have a package registry yet. A library is published as a git tag, such as `v0.4.0`.
+Rattle does not have a package registry yet. A library is published as a git tag, such as `v0.4.1`.
